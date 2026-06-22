@@ -1,0 +1,137 @@
+{
+  "name": "secret-leak-guard",
+  "displayName": "Secret Leak Guard",
+  "description": "Warns when you are about to save files containing secrets (API keys, tokens, passwords). 100% local — no data leaves your machine.",
+  "version": "0.1.1",
+  "publisher": "babyfox1306",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/babyfox1306/extension-Secret-Guard.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "secretGuard.scanWorkspace",
+        "title": "Secret Guard: Scan Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "Secret Guard",
+      "properties": {
+        "secretGuard.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable secret detection."
+        },
+        "secretGuard.patterns.awsAccessKey": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect AWS access keys (AKIA...)."
+        },
+        "secretGuard.patterns.awsSecretKey": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect AWS secret keys."
+        },
+        "secretGuard.patterns.stripe": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect Stripe live keys (sk_live_, pk_live_, rk_live_)."
+        },
+        "secretGuard.patterns.github": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect GitHub tokens (ghp_, gho_, ghs_, github_pat_)."
+        },
+        "secretGuard.patterns.googleApi": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect Google API keys (AIza...)."
+        },
+        "secretGuard.patterns.openai": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect OpenAI API keys (sk-...)."
+        },
+        "secretGuard.patterns.anthropic": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect Anthropic API keys (sk-ant-...)."
+        },
+        "secretGuard.patterns.slack": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect Slack tokens (xoxb-, xoxp-, etc.)."
+        },
+        "secretGuard.patterns.genericAssignment": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect generic API_KEY=, SECRET=, PASSWORD=, TOKEN= assignments."
+        },
+        "secretGuard.patterns.privateKey": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect PEM private key headers."
+        },
+        "secretGuard.patterns.trackedEnvFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a .env file is tracked by git."
+        },
+        "secretGuard.customPatterns": {
+          "type": "array",
+          "default": [],
+          "description": "Custom regex patterns. Each entry: { \"name\": \"My Secret\", \"pattern\": \"regex\", \"confidence\": \"high|medium\" }.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "pattern": { "type": "string" },
+              "confidence": { "type": "string", "enum": ["high", "medium"] }
+            }
+          }
+        },
+        "secretGuard.ignorePaths": {
+          "type": "array",
+          "default": [],
+          "description": "Glob patterns for files/paths to ignore (e.g. **/test/fixtures/**)."
+        },
+        "secretGuard.warnOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a warning dialog before saving files with high-confidence secrets."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies",
+    "test:detector": "npm run compile && node out/test/run-detector-test.js",
+    "prepublish:both": "npm run compile && npm run test:detector && npm run package",
+    "publish:vsce": "vsce publish --no-dependencies",
+    "publish:ovsx": "node -e \"const p=require('./package.json'); require('child_process').execSync('ovsx publish ' + p.name + '-' + p.version + '.vsix', {stdio:'inherit', env:process.env})\"",
+    "publish:both": "npm run publish:vsce && npm run publish:ovsx"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "ovsx": "^0.10.6",
+    "typescript": "^5.3.3"
+  }
+}
